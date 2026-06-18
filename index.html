@@ -1310,7 +1310,7 @@ loadChecks();
 
 // ── SERVICE WORKER ──
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('/Thailand-App/sw.js', { scope: '/Thailand-App/' }).catch(() => {});
 }
 </script>
 <!-- ADD ITEM MODAL -->
