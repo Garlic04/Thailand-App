@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Thailand 🇹🇭">
+<meta name="theme-color" content="#1a1410">
+<link rel="manifest" href="manifest.json">
+<title>Thailand 🇹🇭</title>
+<style>
+  :root {
+    --bg: #1a1410;
+    --bg2: #231d18;
+    --bg3: #2e261f;
+    --bg4: #3a3028;
+    --border: #4a3d32;
+    --text: #f0e6d8;
+    --text2: #b09880;
+    --text3: #7a6a58;
+    --accent: #e8924a;
+    --accent2: #c4703a;
+    --accent-dim: #e8924a22;
+    --green: #4caf7d;
+    --green-dim: #4caf7d20;
+    --blue: #5b9bd5;
+    --blue-dim: #5b9bd520;
+    --red: #e05252;
+    --bkk: #5b9bd5;
+    --samet: #4caf7d;
+    --pat: #e8924a;
+    --bkk2: #9b7dd5;
+    --nav-h: 64px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px 10px;
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-title { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+  .header-sub { font-size: 12px; color: var(--text2); margin-top: 1px; }
+  .edit-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    display: none;
+  }
+  .edit-btn.visible { display: block; }
+  .edit-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+  /* ── MAIN ── */
+  .main {
+    padding-top: calc(64px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px);
+    min-height: 100vh;
+  }
+
+  /* ── SECTIONS ── */
+  .section { display: none; padding: 16px; }
+  .section.active { display: block; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .card-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--bg3);
+    gap: 12px;
+  }
+  .card-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .card-row:first-of-type { padding-top: 0; }
+  .row-label { font-size: 13px; color: var(--text2); flex-shrink: 0; }
+  .row-val { font-size: 13px; color: var(--text); text-align: right; }
+  .row-val.accent { color: var(--accent); font-weight: 500; }
+
+  /* ── FLIGHT STRIP ── */
+  .flight-strip {
+    background: var(--bg3);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .flight-icon { font-size: 18px; }
+  .flight-info { flex: 1; }
+  .flight-route { font-size: 14px; font-weight: 600; }
+  .flight-detail { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  /* ── ALERT BOX ── */
+  .alert {
+    background: var(--accent-dim);
+    border: 1px solid var(--accent2);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .alert-title { font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+  .alert p { font-size: 13px; color: var(--text); line-height: 1.5; }
+
+  /* ── CHECKLIST ── */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--bg3);
+    font-size: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .check-box {
+    width: 20px; height: 20px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    transition: all 0.15s;
+  }
+  .checklist li.checked .check-box {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+  .checklist li.checked .check-label { text-decoration: line-through; color: var(--text3); }
+
+  /* ── CALENDAR STRIP ── */
+  .cal-strip { display: flex; flex-direction: column; gap: 6px; }
+  .cal-day-row {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg3);
+    border-left: 3px solid var(--border);
+  }
+  .cal-day-row.bkk { border-left-color: var(--bkk); }
+  .cal-day-row.samet { border-left-color: var(--samet); }
+  .cal-day-row.pattaya { border-left-color: var(--pat); }
+  .cal-day-row.bkk2 { border-left-color: var(--bkk2); }
+  .cal-day-row.travel { border-left-color: var(--accent); background: var(--accent-dim); }
+  .cal-date { font-size: 11px; color: var(--text3); min-width: 32px; font-weight: 500; }
+  .cal-content { flex: 1; }
+  .cal-loc { font-size: 13px; font-weight: 600; }
+  .cal-note { font-size: 12px; color: var(--text2); margin-top: 2px; line-height: 1.4; }
+
+  /* ── PHRASE LIST ── */
+  .phrase-list { list-style: none; }
+  .phrase-item {
+    padding: 11px 0;
+    border-bottom: 1px solid var(--bg3);
+  }
+  .phrase-item:last-child { border-bottom: none; }
+  .phrase-en { font-size: 14px; font-weight: 500; color: var(--text); }
+  .phrase-th { font-size: 15px; color: var(--accent); margin-top: 3px; }
+  .phrase-ph { font-size: 12px; color: var(--text2); margin-top: 2px; font-style: italic; }
+
+  /* ── PLACE LIST ── */
+  .place-item {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--bg3);
+  }
+  .place-item:last-child { border-bottom: none; }
+  .place-name { font-size: 14px; font-weight: 500; }
+  .place-detail { font-size: 12px; color: var(--text2); margin-top: 3px; }
+  .place-price { font-size: 12px; color: var(--accent); margin-top: 2px; font-weight: 500; }
+
+  /* ── MAP BUTTON ── */
+  .map-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--blue-dim);
+    border: 1px solid var(--blue);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    color: var(--blue);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .map-btn:last-child { margin-bottom: 0; }
+
+  /* ── TRANSPORT CARD ── */
+  .transport-leg {
+    background: var(--bg3);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  .transport-leg:last-child { margin-bottom: 0; }
+  .transport-route { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .transport-detail { font-size: 12px; color: var(--text2); line-height: 1.7; }
+  .transport-price { font-size: 13px; color: var(--accent); font-weight: 500; margin-top: 6px; }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .section-icon { font-size: 22px; }
+  .section-heading { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+  .section-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+  /* ── ADD / DELETE ITEMS ── */
+  .add-item-btn {
+    display: none;
+    width: 100%;
+    margin-top: 10px;
+    padding: 9px;
+    background: transparent;
+    border: 1px dashed var(--accent2);
+    border-radius: var(--radius-sm);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+  }
+  .edit-mode .add-item-btn { display: block; }
+  .delete-item-btn {
+    display: none;
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--red);
+    border: none;
+    color: white;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+  }
+  .edit-mode .delete-item-btn { display: flex; }
+  .place-item, .phrase-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .item-content { flex: 1; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.6);
+    display: flex; align-items: flex-end;
+  }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 20px 16px;
+    padding-bottom: calc(20px + var(--safe-bottom));
+    width: 100%;
+  }
+  .modal-title { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+  .modal-field {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 12px;
+    font-size: 14px;
+    color: var(--text);
+    font-family: inherit;
+    outline: none;
+    margin-bottom: 10px;
+    -webkit-appearance: none;
+  }
+  .modal-field:focus { border-color: var(--accent2); }
+  .modal-field::placeholder { color: var(--text3); }
+  .modal-actions { display: flex; gap: 10px; margin-top: 4px; }
+  .modal-btn {
+    flex: 1; padding: 12px;
+    border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; border: none;
+  }
+  .modal-btn.primary { background: var(--accent); color: var(--bg); }
+  .modal-btn.secondary { background: var(--bg3); color: var(--text2); border: 1px solid var(--border); }
+
+
+  .editable-field {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    width: 100%;
+    resize: none;
+    outline: none;
+    line-height: 1.5;
+  }
+  .edit-mode .editable-field {
+    background: var(--bg4);
+    border: 1px solid var(--accent2);
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin: -6px -8px;
+    width: calc(100% + 16px);
+  }
+  .edit-mode .checklist li { cursor: default; }
+  .edit-mode .checklist li .check-box { display: none; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: var(--border); margin: 16px 0; opacity: 0.5; }
+
+  /* ── BAHT BADGE ── */
+  .baht { display: inline-block; background: var(--green-dim); border: 1px solid var(--green); color: var(--green); font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 10px; }
+
+  /* ── BOTTOM NAV ── */
+  .nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 50;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding-bottom: var(--safe-bottom);
+    height: calc(var(--nav-h) + var(--safe-bottom));
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 8px 0;
+    border: none;
+    background: transparent;
+    color: var(--text3);
+    transition: color 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-icon { font-size: 20px; line-height: 1; }
+  .nav-label { font-size: 10px; font-weight: 500; letter-spacing: 0.2px; }
+
+  /* ── PLACEHOLDER ── */
+  .placeholder {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text3);
+  }
+  .placeholder-icon { font-size: 40px; margin-bottom: 12px; }
+  .placeholder p { font-size: 14px; line-height: 1.6; }
+
+  /* ── TAG ── */
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .tag.bkk { background: #5b9bd522; color: var(--bkk); }
+  .tag.samet { background: #4caf7d22; color: var(--samet); }
+  .tag.pat { background: #e8924a22; color: var(--pat); }
+  .tag.travel { background: var(--accent-dim); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <div class="header-title" id="header-title">Thailand 🇹🇭</div>
+    <div class="header-sub" id="header-sub">4 Jul – 17 Jul 2026</div>
+  </div>
+  <button class="edit-btn" id="edit-btn" onclick="toggleEdit()">Edit</button>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ── DATES ── -->
+  <div class="section active" id="sec-dates">
+    <div class="section-header">
+      <div class="section-icon">📅</div>
+      <div>
+        <div class="section-heading">Dates</div>
+        <div class="section-sub">4th July – 17th July 2026</div>
+      </div>
+    </div>
+
+    <!-- Flights -->
+    <div class="card">
+      <div class="card-title">Flights</div>
+      <div class="flight-strip">
+        <div class="flight-icon">✈️</div>
+        <div class="flight-info">
+          <div class="flight-route">LGW → BKK</div>
+          <div class="flight-detail">Sat 4 Jul · Gatwick 22:15 → Suvarnabhumi 16:05 (+1)</div>
+        </div>
+      </div>
+      <div class="flight-strip">
+        <div class="flight-icon">✈️</div>
+        <div class="flight-info">
+          <div class="flight-route">BKK → LGW</div>
+          <div class="flight-detail">Fri 17 Jul · Suvarnabhumi 22:35 → Gatwick 05:55 (+1)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Jet lag tips -->
+    <div class="alert">
+      <div class="alert-title">⏰ Jet Lag Tips</div>
+      <p><strong>Outbound:</strong> Sleep as soon as possible on the plane — set alarm for 6am UK time (12:00 Thai time). 4 hours awake before landing.</p>
+      <p style="margin-top:8px"><strong>Return:</strong> Stay up til 7am Thai time then sleep (alarm at 11:50). Sleeping at 1am UK time, waking at 6am.</p>
+    </div>
+
+    <!-- Itinerary -->
+    <div class="card">
+      <div class="card-title">Itinerary</div>
+      <div class="cal-strip">
+        <div class="cal-day-row travel">
+          <div class="cal-date">4 Jul</div>
+          <div class="cal-content">
+            <div class="cal-loc">✈️ Fly to Bangkok</div>
+            <div class="cal-note">Gatwick 22:15 departure</div>
+          </div>
+        </div>
+        <div class="cal-day-row bkk">
+          <div class="cal-date">5 Jul</div>
+          <div class="cal-content">
+            <div class="cal-loc">Bangkok <span class="tag bkk">BKK</span></div>
+            <div class="cal-note">Arrive 16:05 · Check in Travelodge Sukhumvit 11 · Terminal 21 shopping · Dinner</div>
+          </div>
+        </div>
+        <div class="cal-day-row travel">
+          <div class="cal-date">6 Jul</div>
+          <div class="cal-content">
+            <div class="cal-loc">✈️ Travel to Koh Samet <span class="tag travel">TRAVEL</span></div>
+            <div class="cal-note">Early minivan from Ekkamai → Ban Phe · Ferry to Koh Samet · GET CASH · Check in 14:00</div>
+          </div>
+        </div>
+        <div class="cal-day-row samet">
+          <div class="cal-date">7 Jul</div>
+          <div class="cal-content">
+            <div class="cal-loc">Koh Samet <span class="tag samet">KSM</span></div>
+          </div>
+        </div>
+        <div class="cal-day-row samet">
+          <div class="cal-date">8 Jul</div>
+          <div class="cal-content">
+            <div class="cal-loc">Koh Samet <span class="tag samet">KSM</span></div>
+          </div>
+        </div>
+        <div class="cal-day-row travel">
+          <div class="cal-date">9 Jul</div>
+          <div class="cal-content">
+            <div class="cal-loc">✈️ Travel to Pattaya <span class="tag travel">TRAVEL</span></div>
+            <div class="cal-note">Checkout by 12:00 · Ferry to Ban Phe · Minivan to Pattaya · Check in Amethyst Hotel 14:00</div>
+          </div>
+        </div>
+        <div class="cal-day-row pattaya">
+          <div class="cal-date">10 Jul</div>
+          <div class="cal-content">
+            <div class="cal-loc">Pattaya <span class="tag pat">PAT</span></div>
+            <div class="cal-note">Day trip to Koh Larn · Kayak? · Nual / Tawaen / Samae Beach</div>
+          </div>
+        </div>
+        <div class="cal-day-row pattaya">
+          <div class="cal-date">11 Jul</div>
+          <div class="cal-content">
+            <div class="cal-loc">Pattaya <span class="tag pat">PAT</span></div>
+            <div class="cal-note">Sanctuary of Truth (10 min drive / 45 min walk)</div>
+          </div>
+        </div>
+        <div class="cal-day-row pattaya">
+          <div class="cal-date">12 Jul</div>
+          <div class="cal-content">
+            <div class="cal-loc">Pattaya <span class="tag pat">PAT</span></div>
+          </div>
+        </div>
+        <div class="cal-day-row travel">
+          <div class="cal-date">13 Jul</div>
+          <div class="cal-content">
+            <div class="cal-loc">✈️ Travel to Bangkok <span class="tag travel">TRAVEL</span></div>
+            <div class="cal-note">Bus from Pattaya Bus Terminal → Ekkamai, Bangkok</div>
+          </div>
+        </div>
+        <div class="cal-day-row bkk2">
+          <div class="cal-date">14 Jul</div>
+          <div class="cal-content">
+            <div class="cal-loc">Bangkok <span class="tag bkk">BKK</span></div>
+          </div>
+        </div>
+        <div class="cal-day-row bkk2">
+          <div class="cal-date">15 Jul</div>
+          <div class="cal-content">
+            <div class="cal-loc">Bangkok <span class="tag bkk">BKK</span></div>
+          </div>
+        </div>
+        <div class="cal-day-row bkk2">
+          <div class="cal-date">16 Jul</div>
+          <div class="cal-content">
+            <div class="cal-loc">Bangkok <span class="tag bkk">BKK</span></div>
+          </div>
+        </div>
+        <div class="cal-day-row travel">
+          <div class="cal-date">17 Jul</div>
+          <div class="cal-content">
+            <div class="cal-loc">✈️ Fly Home</div>
+            <div class="cal-note">Suvarnabhumi 22:35 → Gatwick 05:55</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pre-trip checklist -->
+    <div class="card">
+      <div class="card-title">Before You Go</div>
+      <ul class="checklist" id="checklist-pretip">
+        <li onclick="toggleCheck(this)" data-id="c1"><div class="check-box">✓</div><span class="check-label">Fill in Arrival Card (3 days before)</span></li>
+        <li onclick="toggleCheck(this)" data-id="c2"><div class="check-box">✓</div><span class="check-label">Set up E-SIM</span></li>
+        <li onclick="toggleCheck(this)" data-id="c3"><div class="check-box">✓</div><span class="check-label">Tell Monzo you're travelling</span></li>
+        <li onclick="toggleCheck(this)" data-id="c4"><div class="check-box">✓</div><span class="check-label">Pack padlocks</span></li>
+        <li onclick="toggleCheck(this)" data-id="c5"><div class="check-box">✓</div><span class="check-label">Dawiwa orange bottle mosquito spray?</span></li>
+      </ul>
+    </div>
+
+    <!-- Exchange -->
+    <div class="card">
+      <div class="card-title">Currency Converter</div>
+      <div style="margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <div style="position:relative;flex:1">
+            <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--text2);pointer-events:none">฿</span>
+            <input
+              id="baht-input"
+              type="number"
+              inputmode="numeric"
+              placeholder="0"
+              oninput="convertCurrency()"
+              style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 12px 12px 30px;font-size:20px;font-weight:600;color:var(--text);outline:none;-webkit-appearance:none;appearance:none"
+            >
+          </div>
+          <div style="font-size:20px;color:var(--text3)">→</div>
+          <div style="position:relative;flex:1">
+            <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--text2);pointer-events:none">£</span>
+            <div id="gbp-output" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 12px 12px 30px;font-size:20px;font-weight:600;color:var(--accent);min-height:50px">0.00</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button onclick="setQuick(100)" style="background:var(--bg4);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--text2);cursor:pointer">฿100</button>
+          <button onclick="setQuick(200)" style="background:var(--bg4);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--text2);cursor:pointer">฿200</button>
+          <button onclick="setQuick(500)" style="background:var(--bg4);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--text2);cursor:pointer">฿500</button>
+          <button onclick="setQuick(1000)" style="background:var(--bg4);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--text2);cursor:pointer">฿1,000</button>
+          <button onclick="setQuick(2000)" style="background:var(--bg4);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--text2);cursor:pointer">฿2,000</button>
+          <button onclick="setQuick(5000)" style="background:var(--bg4);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--text2);cursor:pointer">฿5,000</button>
+        </div>
+      </div>
+      <div style="height:1px;background:var(--border);opacity:0.5;margin-bottom:12px"></div>
+      <div class="card-row"><span class="row-label">Rate</span><span class="row-val">~44 THB / £1</span></div>
+      <div class="card-row"><span class="row-label">฿100</span><span class="row-val accent">≈ £2.27</span></div>
+      <div class="card-row"><span class="row-label">฿500</span><span class="row-val accent">≈ £11.35</span></div>
+      <div class="card-row"><span class="row-label">฿1,000</span><span class="row-val accent">≈ £22.70</span></div>
+    </div>
+  </div>
+
+  <script>
+    function convertCurrency() {
+      const baht = parseFloat(document.getElementById('baht-input').value) || 0;
+      const gbp = (baht / 44).toFixed(2);
+      document.getElementById('gbp-output').textContent = baht ? gbp : '0.00';
+    }
+    function setQuick(amount) {
+      document.getElementById('baht-input').value = amount;
+      convertCurrency();
+    }
+  </script>
+
+  <!-- ── BANGKOK ── -->
+  <div class="section" id="sec-bangkok">
+    <div class="section-header">
+      <div class="section-icon">🏙️</div>
+      <div>
+        <div class="section-heading">Bangkok</div>
+        <div class="section-sub">5 Jul (arrival) · 13–16 Jul (return)</div>
+      </div>
+    </div>
+
+    <!-- Hotel -->
+    <div class="card">
+      <div class="card-title">Hotel — Arrival Night</div>
+      <div class="card-row"><span class="row-label">Hotel</span><span class="row-val">Travelodge Sukhumvit 11</span></div>
+      <div class="card-row"><span class="row-label">Check in</span><span class="row-val">Sun 5 Jul, 02:00 PM</span></div>
+      <div class="card-row"><span class="row-label">Check out</span><span class="row-val">Mon 6 Jul, 12:00 PM</span></div>
+      <div class="card-row"><span class="row-label">Booking ID</span><span class="row-val accent">667022503</span></div>
+      <div class="card-row"><span class="row-label">Cost</span><span class="row-val">£43.38</span></div>
+      <div class="divider"></div>
+      <div class="alert-title" style="margin-bottom:6px">📍 Address for driver</div>
+      <p style="font-size:13px;color:var(--accent);font-weight:500;line-height:1.5">30/9 Soi Sukhumvit 11 (Chaiyot), Klongtoey-Nua, Wattana, Bangkok 10110</p>
+      <p style="font-size:12px;color:var(--text2);margin-top:6px">Note: drivers sometimes struggle with Soi 11 numbering — show this full address</p>
+    </div>
+
+    <!-- Return hotel placeholder -->
+    <div class="card">
+      <div class="card-title">Hotel — Return (13–16 Jul)</div>
+      <div class="placeholder" style="padding:20px 0">
+        <p style="color:var(--text3);font-size:13px">Add your return Bangkok hotel details here</p>
+      </div>
+      <div class="card-row" style="display:none" id="bkk-return-hotel"></div>
+    </div>
+
+    <!-- Maps -->
+    <div class="card">
+      <div class="card-title">Getting Around</div>
+      <a class="map-btn" href="https://maps.google.com/?q=Ekkamai+Bus+Terminal+Bangkok" target="_blank">
+        🗺️ Ekkamai Bus Terminal (for minivan to Ban Phe)
+      </a>
+      <a class="map-btn" href="https://maps.google.com/?q=Travelodge+Sukhumvit+11+Bangkok" target="_blank">
+        🗺️ Travelodge Sukhumvit 11
+      </a>
+      <a class="map-btn" href="https://maps.google.com/?q=Terminal+21+Bangkok" target="_blank">
+        🗺️ Terminal 21 (shopping mall)
+      </a>
+      <a class="map-btn" href="https://maps.google.com/?q=Nana+BTS+Bangkok" target="_blank">
+        🗺️ Nana BTS Station
+      </a>
+    </div>
+
+    <!-- Things to do -->
+    <div class="card">
+      <div class="card-title">Sukhumvit Area</div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">Terminal 21</div>
+        <div class="place-detail">Shopping mall near Asok BTS</div></div></div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">Nana / Cowboy</div>
+        <div class="place-detail">Sukhumvit nightlife streets</div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Khaosan Road Area</div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">Night Markets</div></div></div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">Soi Ram Buttri</div>
+        <div class="place-detail">Chill road near Khaosan with live music, drinks and trees · Sheep Shank craft beers on the river</div></div></div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">Skybars</div>
+        <div class="place-detail">Vertigo or Sky Bar?</div></div></div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">Boat Tour on Chao Phraya River</div></div></div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">Muay Thai</div>
+        <div class="place-detail">Rajadamnern Stadium</div></div></div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">Marriott / Octave Rooftop Bar</div></div></div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">Thonburi Hidden Tour</div>
+        <div class="place-detail">hiddenbangkoktours.com</div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Temples</div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">Wat Phra Kaew <span class="place-price">500 baht</span></div>
+        <div class="place-detail">Temple of the Emerald Buddha — Grand Palace complex</div></div></div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">Wat Pho <span class="place-price">300 baht</span></div>
+        <div class="place-detail">Reclining Buddha temple</div></div></div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">Wat Arun <span class="place-price">100 baht</span></div>
+        <div class="place-detail">Temple of Dawn — across the river</div></div></div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">Wat Saket</div>
+        <div class="place-detail">Golden Mount temple</div></div></div>
+    </div>
+
+    <!-- Alternative hotels -->
+    <div class="card">
+      <div class="card-title">Other Hotels (Return Stay)</div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">Aira Hotel</div></div></div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">Montraj Hotel</div></div></div>
+    </div>
+  </div>
+
+  <!-- ── KOH SAMET ── -->
+  <div class="section" id="sec-samet">
+    <div class="section-header">
+      <div class="section-icon">🏝️</div>
+      <div>
+        <div class="section-heading">Koh Samet</div>
+        <div class="section-sub">6–9 July 2026</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Hostel</div>
+      <div class="card-row"><span class="row-label">Name</span><span class="row-val">Cocoon Hostel</span></div>
+      <div class="card-row"><span class="row-label">Check in</span><span class="row-val">6 Jul from 14:00</span></div>
+      <div class="card-row"><span class="row-label">Check out</span><span class="row-val">9 Jul by 12:00</span></div>
+      <div class="divider"></div>
+      <a class="map-btn" href="https://maps.google.com/?q=Cocoon+Hostel+Koh+Samet" target="_blank">
+        🗺️ Cocoon Hostel, Koh Samet
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Getting There</div>
+      <div class="card-row"><span class="row-label">Minivan</span><span class="row-val">Ekkamai → Ban Phe</span></div>
+      <div class="card-row"><span class="row-label">Cost</span><span class="row-val">200–250 baht (~£4.50)</span></div>
+      <div class="card-row"><span class="row-label">Duration</span><span class="row-val">3–3.5 hours</span></div>
+      <div class="card-row"><span class="row-label">Ferry</span><span class="row-val">Ban Phe → Koh Samet</span></div>
+      <div class="card-row"><span class="row-label">Cost</span><span class="row-val">100 baht (~£2.30)</span></div>
+      <div class="card-row"><span class="row-label">Duration</span><span class="row-val">~30 mins</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Maps</div>
+      <a class="map-btn" href="https://maps.google.com/?q=Ban+Phe+Pier+Rayong+Thailand" target="_blank">
+        🗺️ Ban Phe Pier
+      </a>
+      <a class="map-btn" href="https://maps.google.com/?q=Na+Dan+Pier+Koh+Samet" target="_blank">
+        🗺️ Na Dan Pier (arrival)
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Beaches</div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">🏖️ Ao Cho Beach</div>
+        <div class="place-detail">Quiet and laid-back · Less touristy · Good for a relaxed day</div></div></div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">🏖️ Ao Nuan Beach</div>
+        <div class="place-detail">Small secluded cove · One of the quietest on the island · No sunbed vendors — just nature</div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Bars & Restaurants</div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">🍹 Reef Bar & Restaurant</div>
+        <div class="place-detail">Right on the beach · Thai & Mediterranean fusion · Wood-fired pizzas · Homemade smoked meats & sorbets · Also has a Reef Lounge</div>
+        <div class="place-price">📍 75 Phe, Koh Samet · Open daily 8am–10pm · 098 760 9979</div></div></div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">🍌 Banana Bar</div>
+        <div class="place-detail">Na Dan Village, Ko Samet</div>
+        <div class="place-price">📍 Open daily 16:00–22:00</div></div></div>
+    </div>
+
+    <div class="card" style="padding-bottom:12px">
+      <div class="card-title">Maps</div>
+      <a class="map-btn" href="https://maps.google.com/?q=Reef+Bar+Restaurant+Koh+Samet" target="_blank">
+        🗺️ Reef Bar & Restaurant
+      </a>
+      <a class="map-btn" href="https://maps.google.com/?q=Banana+Bar+Na+Dan+Village+Koh+Samet" target="_blank">
+        🗺️ Banana Bar, Na Dan Village
+      </a>
+      <a class="map-btn" href="https://maps.google.com/?q=Ao+Cho+Beach+Koh+Samet" target="_blank">
+        🗺️ Ao Cho Beach
+      </a>
+      <a class="map-btn" href="https://maps.google.com/?q=Ao+Nuan+Beach+Koh+Samet" target="_blank">
+        🗺️ Ao Nuan Beach
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Tips</div>
+      <div class="alert">
+        <div class="alert-title">💳 Solo swimming</div>
+        <p>Leave passport & most cash at hotel. Bring only day's spending money. Ask beach vendor to watch bag if renting sunbed from them. Get a waterproof phone pouch (buy cheap in Bangkok at MBK or Chatuchak).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PATTAYA ── -->
+  <div class="section" id="sec-pattaya">
+    <div class="section-header">
+      <div class="section-icon">🌊</div>
+      <div>
+        <div class="section-heading">Pattaya</div>
+        <div class="section-sub">9–13 July 2026</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Hotel</div>
+      <div class="card-row"><span class="row-label">Hotel</span><span class="row-val">Amethyst Hotel</span></div>
+      <div class="card-row"><span class="row-label">Check in</span><span class="row-val">9 Jul from 14:00</span></div>
+      <div class="card-row"><span class="row-label">Check out</span><span class="row-val">13 Jul</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Maps</div>
+      <a class="map-btn" href="https://maps.google.com/?q=Amethyst+Hotel+Pattaya" target="_blank">
+        🗺️ Amethyst Hotel
+      </a>
+      <a class="map-btn" href="https://maps.google.com/?q=Bali+Hai+Pier+Pattaya" target="_blank">
+        🗺️ Bali Hai Pier (Koh Larn ferry)
+      </a>
+      <a class="map-btn" href="https://maps.google.com/?q=Sanctuary+of+Truth+Pattaya" target="_blank">
+        🗺️ Sanctuary of Truth
+      </a>
+      <a class="map-btn" href="https://maps.google.com/?q=Pattaya+Bus+Terminal" target="_blank">
+        🗺️ Pattaya Bus Terminal
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Things To Do</div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">Sanctuary of Truth</div>
+        <div class="place-detail">10 min drive or 45 min walk · Stunning wooden temple on the sea</div></div></div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">Koh Larn Day Trip</div>
+        <div class="place-detail">Ferry from Bali Hai Pier · ~500 baht boat · Get back before 6pm · Tawaen, Samae & Nual beaches · Kayaking</div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Koh Larn — Island Day Trip</div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">🏖️ Tawaen Beach</div>
+        <div class="place-detail">Main beach · Busy · Watersports, jet ski, parasailing, banana boats</div></div></div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">🏖️ Samae Beach</div>
+        <div class="place-detail">Quieter · Cleaner water · More relaxed vibe</div></div></div>
+      <div class="place-item"><div class="item-content">
+        <div class="place-name">🐒 Nual Beach (Monkey Beach)</div>
+        <div class="place-detail">Scenic cove · Good snorkelling · Monkeys! · Less accessible = quieter</div></div></div>
+      <div class="divider"></div>
+      <div class="card-row"><span class="row-label">Public ferry</span><span class="row-val">30 baht each way</span></div>
+      <div class="card-row"><span class="row-label">Speedboat</span><span class="row-val">~200–500 baht</span></div>
+      <div class="card-row"><span class="row-label">Last ferry back</span><span class="row-val accent">~5–6pm ⚠️</span></div>
+      <div class="card-row"><span class="row-label">Journey</span><span class="row-val">~45 mins (ferry)</span></div>
+    </div>
+  </div>
+
+  <!-- ── TRAVEL DAYS ── -->
+  <div class="section" id="sec-travel">
+    <div class="section-header">
+      <div class="section-icon">🚌</div>
+      <div>
+        <div class="section-heading">Travel Days</div>
+        <div class="section-sub">Getting between places</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Bangkok → Koh Samet (6 Jul)</div>
+      <div class="transport-leg">
+        <div class="transport-route">🚇 Hotel → Ekkamai Bus Terminal</div>
+        <div class="transport-detail">Take BTS to get here · Use Grab if needed</div>
+      </div>
+      <div class="transport-leg">
+        <div class="transport-route">🚐 Ekkamai → Ban Phe</div>
+        <div class="transport-detail">Minivan · Runs approx every 1–2 hours · Departs ~6am–6pm · Aim for early morning</div>
+        <div class="transport-price">200–250 baht (~£4.50) · 3–3.5 hrs</div>
+      </div>
+      <div class="transport-leg">
+        <div class="transport-route">⛴️ Ban Phe → Koh Samet</div>
+        <div class="transport-detail">Ferry to Na Dan Pier · Runs ~7am–6pm · Last ferry ~5–6pm</div>
+        <div class="transport-price">100 baht (~£2.30) · ~30 mins</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Koh Samet → Pattaya (9 Jul)</div>
+      <div class="transport-leg">
+        <div class="transport-route">⛴️ Koh Samet → Ban Phe</div>
+        <div class="transport-detail">Ferry from Na Dan Pier · Checkout by 12:00</div>
+        <div class="transport-price">100 baht · ~30 mins</div>
+      </div>
+      <div class="transport-leg">
+        <div class="transport-route">🚐 Ban Phe → Pattaya</div>
+        <div class="transport-detail">Direct minivan from Ban Phe pier</div>
+        <div class="transport-price">150–200 baht (~£5) · ~2 hours</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Pattaya → Bangkok (13 Jul)</div>
+      <div class="transport-leg">
+        <div class="transport-route">🚌 Pattaya Bus Terminal → Ekkamai</div>
+        <div class="transport-detail">Direct bus · Runs throughout the day · No booking needed · Short Grab to terminal from hotel</div>
+        <div class="transport-price">130–150 baht · ~2–2.5 hrs</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Koh Larn Ferry (10 Jul)</div>
+      <div class="transport-leg">
+        <div class="transport-route">⛴️ Bali Hai Pier → Koh Larn</div>
+        <div class="transport-detail">Public ferry · Runs ~7am–6pm · Roughly hourly</div>
+        <div class="transport-price">30 baht each way · ~45 mins</div>
+      </div>
+      <div class="transport-leg">
+        <div class="transport-route">⚡ Speedboat option</div>
+        <div class="transport-detail">Faster and more flexible · Also from Bali Hai</div>
+        <div class="transport-price">200–500 baht · ~15 mins</div>
+      </div>
+      <div class="alert" style="margin-top:10px;margin-bottom:0">
+        <div class="alert-title">⚠️ Last ferry back ~5–6pm</div>
+        <p>Missing it = private speedboat home (~1,500–2,000 baht). Be at the pier by 5pm to be safe.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Monzo Tips</div>
+      <div class="card-row"><span class="row-label">Purchases</span><span class="row-val">No foreign fees ✓</span></div>
+      <div class="card-row"><span class="row-label">ATM free limit</span><span class="row-val">£200 / 30 days</span></div>
+      <div class="card-row"><span class="row-label">ATM fee (Thai)</span><span class="row-val">~200 baht per withdrawal</span></div>
+      <div class="card-row"><span class="row-label">Currency prompt</span><span class="row-val accent">Always choose THB!</span></div>
+    </div>
+  </div>
+
+  <!-- ── WHAT TO BRING ── -->
+  <div class="section" id="sec-bring">
+    <div class="section-header">
+      <div class="section-icon">🎒</div>
+      <div>
+        <div class="section-heading">What to Bring</div>
+        <div class="section-sub">From home &amp; buy in Thailand</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Pack from Home</div>
+      <ul class="checklist" id="checklist-home">
+        <li onclick="toggleCheck(this)" data-id="h1"><div class="check-box">✓</div><span class="check-label">Passport</span></li>
+        <li onclick="toggleCheck(this)" data-id="h2"><div class="check-box">✓</div><span class="check-label">Padlocks (for bag & hostel)</span></li>
+        <li onclick="toggleCheck(this)" data-id="h3"><div class="check-box">✓</div><span class="check-label">Plug adaptor (Type A/B for Thailand)</span></li>
+        <li onclick="toggleCheck(this)" data-id="h4"><div class="check-box">✓</div><span class="check-label">Sun cream</span></li>
+        <li onclick="toggleCheck(this)" data-id="h5"><div class="check-box">✓</div><span class="check-label">Insect repellent</span></li>
+        <li onclick="toggleCheck(this)" data-id="h6"><div class="check-box">✓</div><span class="check-label">Lightweight rain jacket</span></li>
+        <li onclick="toggleCheck(this)" data-id="h7"><div class="check-box">✓</div><span class="check-label">Swimwear</span></li>
+        <li onclick="toggleCheck(this)" data-id="h8"><div class="check-box">✓</div><span class="check-label">Flip flops</span></li>
+        <li onclick="toggleCheck(this)" data-id="h9"><div class="check-box">✓</div><span class="check-label">Monzo card</span></li>
+        <li onclick="toggleCheck(this)" data-id="h10"><div class="check-box">✓</div><span class="check-label">Download offline Maps (Bangkok, Pattaya, Koh Samet)</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Buy in Thailand</div>
+      <ul class="checklist" id="checklist-thai">
+        <li onclick="toggleCheck(this)" data-id="t1"><div class="check-box">✓</div><span class="check-label">Waterproof phone pouch (MBK / Chatuchak)</span></li>
+        <li onclick="toggleCheck(this)" data-id="t2"><div class="check-box">✓</div><span class="check-label">Dawiwa orange bottle mosquito spray</span></li>
+        <li onclick="toggleCheck(this)" data-id="t3"><div class="check-box">✓</div><span class="check-label">Thai baht cash (get at airport or Bangkok ATM)</span></li>
+        <li onclick="toggleCheck(this)" data-id="t4"><div class="check-box">✓</div><span class="check-label">Snorkelling gear rental (Koh Larn beach)</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── THAI PHRASES ── -->
+  <div class="section" id="sec-phrases">
+    <div class="section-header">
+      <div class="section-icon">🗣️</div>
+      <div>
+        <div class="section-heading">Thai Phrases</div>
+        <div class="section-sub">Tap Edit to add your own</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Greetings &amp; Basics</div>
+      <ul class="phrase-list">
+        <li class="phrase-item"><div class="item-content">
+          <div class="phrase-en">Hello</div>
+          <div class="phrase-ph">Sa-wat-dii khrab</div>
+        </div></li>
+        <li class="phrase-item"><div class="item-content">
+          <div class="phrase-en">Yes</div>
+          <div class="phrase-ph">Chai</div>
+        </div></li>
+        <li class="phrase-item"><div class="item-content">
+          <div class="phrase-en">No</div>
+          <div class="phrase-ph">Mai</div>
+        </div></li>
+        <li class="phrase-item"><div class="item-content">
+          <div class="phrase-en">Thank you</div>
+          <div class="phrase-ph">Khop khun khrab</div>
+        </div></li>
+        <li class="phrase-item"><div class="item-content">
+          <div class="phrase-en">Sorry / Excuse me</div>
+          <div class="phrase-ph">Khaw thot</div>
+        </div></li>
+        <li class="phrase-item"><div class="item-content">
+          <div class="phrase-en">Are you okay?</div>
+          <div class="phrase-ph">Sabai dee mai?</div>
+        </div></li>
+        <li class="phrase-item"><div class="item-content">
+          <div class="phrase-en">I'm good</div>
+          <div class="phrase-ph">Sabai dee</div>
+        </div></li>
+        <li class="phrase-item"><div class="item-content">
+          <div class="phrase-en">I don't want it</div>
+          <div class="phrase-ph">Mai ao</div>
+        </div></li>
+        <li class="phrase-item"><div class="item-content">
+          <div class="phrase-en">Very beautiful</div>
+          <div class="phrase-ph">Sue-eye mak</div>
+        </div></li>
+        <li class="phrase-item"><div class="item-content">
+          <div class="phrase-en">Are you drunk? 😄</div>
+          <div class="phrase-ph">Mao mak mai?</div>
+        </div></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Food &amp; Bargaining</div>
+      <ul class="phrase-list">
+        <li class="phrase-item"><div class="item-content">
+          <div class="phrase-en">Very delicious!</div>
+          <div class="phrase-ph">Aroi mak!</div>
+        </div></li>
+        <li class="phrase-item"><div class="item-content">
+          <div class="phrase-en">Not spicy</div>
+          <div class="phrase-ph">Mai phed</div>
+        </div></li>
+        <li class="phrase-item"><div class="item-content">
+          <div class="phrase-en">How much?</div>
+          <div class="phrase-ph">Tao rai?</div>
+        </div></li>
+        <li class="phrase-item"><div class="item-content">
+          <div class="phrase-en">Can I get a discount?</div>
+          <div class="phrase-ph">Lod dai mai?</div>
+        </div></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Numbers</div>
+      <ul class="phrase-list">
+        <li class="phrase-item"><div class="item-content"><div class="phrase-en">1</div><div class="phrase-ph">Nung</div></div></li>
+        <li class="phrase-item"><div class="item-content"><div class="phrase-en">2</div><div class="phrase-ph">Som</div></div></li>
+        <li class="phrase-item"><div class="item-content"><div class="phrase-en">3</div><div class="phrase-ph">Sam</div></div></li>
+        <li class="phrase-item"><div class="item-content"><div class="phrase-en">4</div><div class="phrase-ph">Sii</div></div></li>
+        <li class="phrase-item"><div class="item-content"><div class="phrase-en">5</div><div class="phrase-ph">Hah (like haha)</div></div></li>
+        <li class="phrase-item"><div class="item-content"><div class="phrase-en">6</div><div class="phrase-ph">Hok</div></div></li>
+        <li class="phrase-item"><div class="item-content"><div class="phrase-en">7</div><div class="phrase-ph">Jet (like jet-plane)</div></div></li>
+        <li class="phrase-item"><div class="item-content"><div class="phrase-en">8</div><div class="phrase-ph">Paet (like "pet" but longer)</div></div></li>
+        <li class="phrase-item"><div class="item-content"><div class="phrase-en">9</div><div class="phrase-ph">Gao</div></div></li>
+        <li class="phrase-item"><div class="item-content"><div class="phrase-en">10</div><div class="phrase-ph">Sip (like a sip of beer)</div></div></li>
+        <li class="phrase-item"><div class="item-content"><div class="phrase-en">20</div><div class="phrase-ph">Yee-sip</div></div></li>
+        <li class="phrase-item"><div class="item-content"><div class="phrase-en">30</div><div class="phrase-ph">Sam-sip</div></div></li>
+        <li class="phrase-item"><div class="item-content">
+          <div class="phrase-en">100s</div>
+          <div class="phrase-ph">number + roi · e.g. nung-roi (100), som-roi (200)</div>
+        </div></li>
+        <li class="phrase-item"><div class="item-content">
+          <div class="phrase-en">1000s</div>
+          <div class="phrase-ph">number + pan · e.g. nung-pan (1,000), som-pan (2,000)</div>
+        </div></li>
+      </ul>
+    </div>
+  </div>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="nav">
+  <button class="nav-item active" onclick="switchTab('dates', this)">
+    <div class="nav-icon">📅</div>
+    <div class="nav-label">Dates</div>
+  </button>
+  <button class="nav-item" onclick="switchTab('bangkok', this)">
+    <div class="nav-icon">🏙️</div>
+    <div class="nav-label">Bangkok</div>
+  </button>
+  <button class="nav-item" onclick="switchTab('samet', this)">
+    <div class="nav-icon">🏝️</div>
+    <div class="nav-label">Koh Samet</div>
+  </button>
+  <button class="nav-item" onclick="switchTab('pattaya', this)">
+    <div class="nav-icon">🌊</div>
+    <div class="nav-label">Pattaya</div>
+  </button>
+  <button class="nav-item" onclick="switchTab('travel', this)">
+    <div class="nav-icon">🚌</div>
+    <div class="nav-label">Travel</div>
+  </button>
+  <button class="nav-item" onclick="switchTab('bring', this)">
+    <div class="nav-icon">🎒</div>
+    <div class="nav-label">Packing</div>
+  </button>
+  <button class="nav-item" onclick="switchTab('phrases', this)">
+    <div class="nav-icon">🗣️</div>
+    <div class="nav-label">Phrases</div>
+  </button>
+</nav>
+
+<script>
+// ── TAB SWITCHING ──
+const sections = ['dates','bangkok','samet','pattaya','travel','bring','phrases'];
+const editableSections = ['bangkok','samet','pattaya','travel','bring','phrases'];
+let currentTab = 'dates';
+let editMode = false;
+
+function switchTab(name, btn) {
+  sections.forEach(s => {
+    document.getElementById('sec-' + s).classList.remove('active');
+  });
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  currentTab = name;
+
+  const editBtn = document.getElementById('edit-btn');
+  if (editableSections.includes(name)) {
+    editBtn.classList.add('visible');
+  } else {
+    editBtn.classList.remove('visible');
+  }
+
+  if (editMode) { exitEditMode(); }
+  window.scrollTo(0, 0);
+}
+
+// ── EDIT MODE ──
+function toggleEdit() {
+  editMode ? exitEditMode() : enterEditMode();
+}
+
+function enterEditMode() {
+  editMode = true;
+  const sec = document.getElementById('sec-' + currentTab);
+  sec.classList.add('edit-mode');
+  const btn = document.getElementById('edit-btn');
+  btn.textContent = 'Done';
+  btn.classList.add('active');
+
+  sec.querySelectorAll('.place-name, .place-detail, .cal-note, .transport-detail, .transport-price, .transport-route, .flight-detail, .phrase-en, .phrase-ph, .card-row .row-val, .alert p').forEach(el => {
+    if (el.querySelector('textarea')) return;
+    const ta = document.createElement('textarea');
+    ta.className = 'editable-field';
+    ta.value = el.innerText;
+    ta.rows = Math.max(1, Math.ceil(el.innerText.length / 40));
+    ta.dataset.original = el.innerText;
+    el.innerHTML = '';
+    el.appendChild(ta);
+    ta.addEventListener('input', () => { saveContent(); });
+  });
+}
+
+function exitEditMode() {
+  editMode = false;
+  const sec = document.getElementById('sec-' + currentTab);
+  sec.classList.remove('edit-mode');
+  const btn = document.getElementById('edit-btn');
+  btn.textContent = 'Edit';
+  btn.classList.remove('active');
+
+  sec.querySelectorAll('textarea.editable-field').forEach(ta => {
+    const parent = ta.parentElement;
+    parent.innerText = ta.value;
+  });
+  saveContent();
+}
+
+// ── SAVE / LOAD (localStorage) ──
+function saveContent() {
+  try {
+    const sec = document.getElementById('sec-' + currentTab);
+    // Clone and strip out structural buttons before saving so they don't get doubled on reload
+    const clone = sec.cloneNode(true);
+    clone.querySelectorAll('.add-item-btn, .delete-item-btn').forEach(b => b.remove());
+    localStorage.setItem('thailand_' + currentTab, clone.innerHTML);
+  } catch(e) {}
+}
+
+function loadContent() {
+  sections.forEach(s => {
+    try {
+      const saved = localStorage.getItem('thailand_' + s);
+      if (saved) {
+        document.getElementById('sec-' + s).innerHTML = saved;
+        document.querySelectorAll('#sec-' + s + ' .checklist li').forEach(li => {
+          li.onclick = () => toggleCheck(li);
+        });
+      }
+    } catch(e) {}
+    // Always inject add/delete buttons after load (whether from saved or original HTML)
+    injectItemButtons(s);
+  });
+  loadChecks();
+}
+
+function injectItemButtons(sectionId) {
+  const sec = document.getElementById('sec-' + sectionId);
+  if (!sec) return;
+
+  // Add delete buttons to all place/phrase items that don't have one
+  sec.querySelectorAll('.place-item, .phrase-item').forEach(item => {
+    // Wrap content in item-content if not already
+    if (!item.querySelector('.item-content')) {
+      const content = document.createElement('div');
+      content.className = 'item-content';
+      while (item.firstChild) content.appendChild(item.firstChild);
+      item.appendChild(content);
+    }
+    // Add delete button if missing
+    if (!item.querySelector('.delete-item-btn')) {
+      const del = document.createElement('button');
+      del.className = 'delete-item-btn';
+      del.title = 'Delete';
+      del.textContent = '×';
+      del.onclick = () => deleteItem(del);
+      item.appendChild(del);
+    }
+  });
+
+  // Add "+ Add item" button to each card that has place/phrase items, if missing
+  sec.querySelectorAll('.card').forEach(card => {
+    if (card.querySelector('.add-item-btn')) return;
+    const hasPlace = card.querySelector('.place-item');
+    const hasPhrase = card.querySelector('.phrase-item');
+    if (!hasPlace && !hasPhrase) return;
+    const type = hasPhrase ? 'phrase' : 'place';
+    const btn = document.createElement('button');
+    btn.className = 'add-item-btn';
+    btn.textContent = '+ Add item';
+    btn.onclick = () => showAddModal(btn, type);
+    card.appendChild(btn);
+  });
+}
+
+// ── CHECKLISTS ──
+function toggleCheck(li) {
+  if (editMode) return;
+  li.classList.toggle('checked');
+  saveChecks();
+}
+
+function saveChecks() {
+  try {
+    const state = {};
+    document.querySelectorAll('.checklist li[data-id]').forEach(li => {
+      state[li.dataset.id] = li.classList.contains('checked');
+    });
+    localStorage.setItem('thailand_checks', JSON.stringify(state));
+  } catch(e) {}
+}
+
+function loadChecks() {
+  try {
+    const state = JSON.parse(localStorage.getItem('thailand_checks') || '{}');
+    document.querySelectorAll('.checklist li[data-id]').forEach(li => {
+      if (state[li.dataset.id]) li.classList.add('checked');
+    });
+  } catch(e) {}
+}
+
+// ── INIT ──
+loadContent();
+loadChecks();
+
+// ── SERVICE WORKER ──
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+<!-- ADD ITEM MODAL -->
+<div class="modal-overlay" id="add-modal" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Add item</div>
+    <div id="modal-fields"></div>
+    <div class="modal-actions">
+      <button class="modal-btn secondary" onclick="closeModal()">Cancel</button>
+      <button class="modal-btn primary" onclick="submitModal()">Add</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let modalTargetCard = null;
+let modalType = null;
+
+function showAddModal(btn, type) {
+  modalTargetCard = btn.closest('.card');
+  modalType = type;
+  const fields = document.getElementById('modal-fields');
+  
+  if (type === 'place') {
+    document.getElementById('modal-title').textContent = 'Add place';
+    fields.innerHTML = `
+      <input class="modal-field" id="mf-name" placeholder="Name (e.g. Floating Market)" autocomplete="off">
+      <input class="modal-field" id="mf-detail" placeholder="Details (optional)" autocomplete="off">
+      <input class="modal-field" id="mf-price" placeholder="Price / hours (optional)" autocomplete="off">
+    `;
+  } else if (type === 'phrase') {
+    document.getElementById('modal-title').textContent = 'Add phrase';
+    fields.innerHTML = `
+      <input class="modal-field" id="mf-en" placeholder="English (e.g. Where is the toilet?)" autocomplete="off">
+      <input class="modal-field" id="mf-ph" placeholder="Phonetic (e.g. Hong nam yoo tee nai?)" autocomplete="off">
+    `;
+  }
+  
+  document.getElementById('add-modal').style.display = 'flex';
+  setTimeout(() => {
+    const first = fields.querySelector('.modal-field');
+    if (first) first.focus();
+  }, 100);
+}
+
+function closeModal() {
+  document.getElementById('add-modal').style.display = 'none';
+  modalTargetCard = null;
+  modalType = null;
+}
+
+function submitModal() {
+  if (!modalTargetCard) return;
+  
+  let newItem;
+  if (modalType === 'place') {
+    const name = document.getElementById('mf-name').value.trim();
+    if (!name) { document.getElementById('mf-name').focus(); return; }
+    const detail = document.getElementById('mf-detail').value.trim();
+    const price = document.getElementById('mf-price').value.trim();
+    newItem = document.createElement('div');
+    newItem.className = 'place-item';
+    newItem.innerHTML = `<div class="item-content">
+      <div class="place-name">${name}</div>
+      ${detail ? `<div class="place-detail">${detail}</div>` : ''}
+      ${price ? `<div class="place-price">${price}</div>` : ''}
+      </div>`;
+  } else if (modalType === 'phrase') {
+    const en = document.getElementById('mf-en').value.trim();
+    if (!en) { document.getElementById('mf-en').focus(); return; }
+    const ph = document.getElementById('mf-ph').value.trim();
+    newItem = document.createElement('li');
+    newItem.className = 'phrase-item';
+    newItem.innerHTML = `<div class="item-content">
+      <div class="phrase-en">${en}</div>
+      ${ph ? `<div class="phrase-ph">${ph}</div>` : ''}
+      </div>`;
+  }
+  
+  // Insert before the add button
+  const addBtn = modalTargetCard.querySelector('.add-item-btn');
+  modalTargetCard.insertBefore(newItem, addBtn);
+
+  // Inject buttons on the new item immediately
+  injectItemButtons(currentTab);
+
+  closeModal();
+  saveContent();
+}
+
+function deleteItem(btn) {
+  const item = btn.closest('.place-item, .phrase-item');
+  if (!item) return;
+
+  // Show inline confirmation instead of confirm() which is blocked in PWAs on iOS
+  if (btn.dataset.confirming) {
+    item.remove();
+    saveContent();
+  } else {
+    btn.dataset.confirming = '1';
+    btn.textContent = '✓';
+    btn.style.background = '#e8924a';
+    btn.title = 'Tap again to confirm';
+    setTimeout(() => {
+      if (btn.dataset.confirming) {
+        delete btn.dataset.confirming;
+        btn.textContent = '×';
+        btn.style.background = '';
+        btn.title = 'Delete';
+      }
+    }, 2000);
+  }
+}
+
+// Allow Enter key in modal to submit
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('add-modal').style.display !== 'none') {
+    submitModal();
+  }
+  if (e.key === 'Escape' && document.getElementById('add-modal').style.display !== 'none') {
+    closeModal();
+  }
+});
+</script>
+</body>
+</html>
