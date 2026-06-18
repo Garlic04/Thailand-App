@@ -2,7 +2,7 @@
   "name": "Thailand Trip 2026",
   "short_name": "Thailand 🇹🇭",
   "description": "Trip planner for Thailand July 2026",
-  "start_url": "/Thailand-App/index.html",
+  "start_url": "/Thailand-App/",
   "scope": "/Thailand-App/",
   "display": "standalone",
   "background_color": "#1a1410",
