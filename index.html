@@ -967,18 +967,51 @@
     </div>
   </div>
 
-  <!-- ── WHAT TO BRING ── -->
+  <!-- ── CHECKLISTS ── -->
   <div class="section" id="sec-bring">
     <div class="section-header">
-      <div class="section-icon">🎒</div>
+      <div class="section-icon">✅</div>
       <div>
-        <div class="section-heading">What to Bring</div>
-        <div class="section-sub">From home &amp; buy in Thailand</div>
+        <div class="section-heading">Checklists</div>
+        <div class="section-sub">Packing, food & drinks to try</div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">Pack from Home</div>
+      <div class="card-title">🍜 Food to Try</div>
+      <ul class="checklist" id="checklist-food">
+        <li onclick="toggleCheck(this)" data-id="f1"><div class="check-box">✓</div><span class="check-label">Pad Thai — stir-fried rice noodles, egg, bean sprouts, peanuts</span></li>
+        <li onclick="toggleCheck(this)" data-id="f2"><div class="check-box">✓</div><span class="check-label">Som Tam — green papaya salad, chilli, lime, fish sauce (say mai phed!)</span></li>
+        <li onclick="toggleCheck(this)" data-id="f3"><div class="check-box">✓</div><span class="check-label">Tom Yum Goong — hot & sour prawn soup with lemongrass</span></li>
+        <li onclick="toggleCheck(this)" data-id="f4"><div class="check-box">✓</div><span class="check-label">Massaman Curry — rich, mild curry with potato & peanuts</span></li>
+        <li onclick="toggleCheck(this)" data-id="f5"><div class="check-box">✓</div><span class="check-label">Khao Man Gai — poached chicken over broth-cooked rice with ginger dip</span></li>
+        <li onclick="toggleCheck(this)" data-id="f6"><div class="check-box">✓</div><span class="check-label">Pad Kra Pao — minced pork/chicken with holy basil & fried egg on rice</span></li>
+        <li onclick="toggleCheck(this)" data-id="f7"><div class="check-box">✓</div><span class="check-label">Boat Noodles — small bowls of intense broth with noodles (order multiples)</span></li>
+        <li onclick="toggleCheck(this)" data-id="f8"><div class="check-box">✓</div><span class="check-label">Mango Sticky Rice — glutinous rice, fresh mango & coconut cream</span></li>
+        <li onclick="toggleCheck(this)" data-id="f9"><div class="check-box">✓</div><span class="check-label">Roti with Banana & Condensed Milk — fried flatbread street dessert</span></li>
+        <li onclick="toggleCheck(this)" data-id="f10"><div class="check-box">✓</div><span class="check-label">Coconut Ice Cream — served in a coconut shell with peanuts & sticky rice</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🍺 Drinks to Try</div>
+      <ul class="checklist" id="checklist-drinks">
+        <li onclick="toggleCheck(this)" data-id="d1"><div class="check-box">✓</div><span class="check-label">Chang — Thai lager, light & easy drinking (6.4% ABV)</span></li>
+        <li onclick="toggleCheck(this)" data-id="d2"><div class="check-box">✓</div><span class="check-label">Singha — stronger, maltier Thai lager (6% ABV)</span></li>
+        <li onclick="toggleCheck(this)" data-id="d3"><div class="check-box">✓</div><span class="check-label">Leo — lighter & cheaper than Chang/Singha, very popular with locals</span></li>
+        <li onclick="toggleCheck(this)" data-id="d4"><div class="check-box">✓</div><span class="check-label">Cha Yen — Thai iced tea, bright orange, sweet & creamy</span></li>
+        <li onclick="toggleCheck(this)" data-id="d5"><div class="check-box">✓</div><span class="check-label">Oliang — Thai iced coffee, strong, bold & heavily sweetened</span></li>
+        <li onclick="toggleCheck(this)" data-id="d6"><div class="check-box">✓</div><span class="check-label">Fresh Coconut Water — straight from the coconut on the beach</span></li>
+        <li onclick="toggleCheck(this)" data-id="d7"><div class="check-box">✓</div><span class="check-label">Nam Oi — fresh pressed sugarcane juice, sold on street carts over ice. Sweet & refreshing</span></li>
+        <li onclick="toggleCheck(this)" data-id="d8"><div class="check-box">✓</div><span class="check-label">Nam Manao — fresh lime juice with sugar/salt, perfect with spicy food</span></li>
+        <li onclick="toggleCheck(this)" data-id="d9"><div class="check-box">✓</div><span class="check-label">Mekhong — Thailand's distilled rice & sugarcane spirit (not the street juice!), mix with soda & lime</span></li>
+        <li onclick="toggleCheck(this)" data-id="d10"><div class="check-box">✓</div><span class="check-label">SangSom Rum — aged Thai rum, smooth with caramel & vanilla notes</span></li>
+        <li onclick="toggleCheck(this)" data-id="d11"><div class="check-box">✓</div><span class="check-label">Fresh Fruit Shake — mango, watermelon, pineapple from street vendors</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🏠 Pack from Home</div>
       <ul class="checklist" id="checklist-home">
         <li onclick="toggleCheck(this)" data-id="h1"><div class="check-box">✓</div><span class="check-label">Passport</span></li>
         <li onclick="toggleCheck(this)" data-id="h2"><div class="check-box">✓</div><span class="check-label">Padlocks (for bag & hostel)</span></li>
@@ -1134,8 +1167,8 @@
     <div class="nav-label">Travel</div>
   </button>
   <button class="nav-item" onclick="switchTab('bring', this)">
-    <div class="nav-icon">🎒</div>
-    <div class="nav-label">Packing</div>
+    <div class="nav-icon">✅</div>
+    <div class="nav-label">Lists</div>
   </button>
   <button class="nav-item" onclick="switchTab('phrases', this)">
     <div class="nav-icon">🗣️</div>
